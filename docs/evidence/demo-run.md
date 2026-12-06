@@ -57,8 +57,8 @@ disposition with open proposals rejected: 3 possible-impact proposal(s) still op
 
 --- D5 triaged: only F5 and F7 reopened, the other approvals keep their decision
 readiness: BLOCKED
-  - F5 first_treatment_date is needs rereview
-  - F7 provider_visit is needs rereview
+  - F5 first_treatment_date needs rereview
+  - F7 provider_visit needs rereview
   - F8 first_treatment_date is candidate
   - conflict on F5, F8 is open
   F1   client_name           Maria Testcase                             staff_approved

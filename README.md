@@ -6,7 +6,7 @@ CEN 4010 Final Project. Renzo Medina, Florida Atlantic University, Fall 2026. Sy
 
 ![Solution architecture on the course's Document Intelligence canonical model](docs/img/arch.svg)
 
-The architecture follows canonical model (1), Document Intelligence pipeline, from the course guide. Blue boxes keep the canonical names. Orange marks what I added or changed. Numbered dots mark where the AI is curbed. Behavior: [sequence of a late document](docs/img/seq.svg) and [state machines](docs/img/state.svg), also in [docs/architecture.md](docs/architecture.md).
+The architecture follows canonical model (1), Document Intelligence pipeline, from the course guide. Blue boxes keep the canonical names. Orange marks what I added or changed. Numbered dots mark where the AI is curbed. Behavior: sequence of a late document ([part 1](docs/img/seqA.svg), [part 2](docs/img/seqB.svg)) and [state machines](docs/img/state.svg), also in [docs/architecture.md](docs/architecture.md).
 
 ## The problem in one paragraph
 
@@ -23,14 +23,14 @@ An office builds a matter record from a few documents. Staff check each fact aga
 | Late document: Blocked, AI impact proposals, staff disposition, per-fact reopening | `pipeline.py`, `review.py` | FR-13, FR-15 to FR-17 |
 | Replacement version reopens exactly the facts that cite the old version | `intake.py` | R8 |
 | Sign-off gate and immutable, hashed snapshots labeled current or historical | `gate.py` | FR-19, NFR-22 |
-| Matter isolation, append-only audit, output policy filter, versioned config | `store.py`, `checks.py`, `config.py` | NFR-06 to NFR-09, NFR-17, NFR-20 |
+| Matter isolation, append-only audit, output policy filter, versioned config | `store.py`, `checks.py`, `config.py` | NFR-06, NFR-07, NFR-09, NFR-17, NFR-20 |
 
 Out of scope: OCR, real client data, real authentication, encryption at rest, multi-user deployment. See [Known limitations](#known-limitations).
 
 ## Prerequisites
 
-- Python 3.10 or newer (CI runs 3.10 and 3.12; also run locally on 3.15). No packages to install for the demo, the tests or the web UI.
-- Optional, for the real model adapter only: `pip install anthropic` and an Anthropic credential (`ant auth login`, or set `ANTHROPIC_API_KEY`).
+- Python 3.9 or newer (CI runs 3.10 and 3.12; also run locally on 3.9 and 3.15). No packages to install for the demo, the tests or the web UI.
+- Optional, for the real model adapter only: the `anthropic` package and an `ANTHROPIC_API_KEY`. See [Configuration](#configuration).
 
 ## Setup
 
@@ -62,12 +62,26 @@ Pick **Paula, paralegal**. Walk the [demonstration path](#demonstration-path) be
 **3. Optional real model**:
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate
 pip install anthropic
-ant auth login              # or export ANTHROPIC_API_KEY=...
+export ANTHROPIC_API_KEY=...        # your own key, never committed
 MATTER_INTAKE_MODEL=claude python3 app.py --reset
 ```
 
 Only send the synthetic files in `samples/`. The mock adapter is the default so every run is repeatable.
+
+## Configuration
+
+| Setting | Where | Default | Effect |
+|---|---|---|---|
+| `MATTER_INTAKE_MODEL` | environment | unset (mock) | `claude` switches E3 to the real model adapter (`claude-opus-5-5`) |
+| `ANTHROPIC_API_KEY` | environment | unset | Needed only for the real adapter |
+| `config_version`, schema, prompt and rules versions | `matter_intake/config.py` | `c4-2026-12-06.1` | Recorded on every model job (NFR-17). A change means a new version ID |
+| `low_confidence_threshold` | `matter_intake/config.py` | 0.6 | Facts below it get a low-confidence mark in the queue |
+| `max_model_attempts` | `matter_intake/config.py` | 3 | First try plus 2 retries, then the document fails visibly |
+| Document types, required fields | `matter_intake/config.py` | six types, five required fields | Owned by the office administrator (FR-01, FR-06) |
+| Database | `data/demo.db` | created on first run | `--reset` deletes it and loads users and matter M-1001 again |
+| Port | `app.py` | 8000 | Local only, `127.0.0.1` |
 
 ## Test
 
@@ -93,6 +107,9 @@ python3 evaluate.py          # workload and proposal-quality tables
 Result: repeat reviews drop from 21 to 5 (76%) across three late-document scenarios, with zero affected approvals left labeled current. Details in [docs/evidence/evaluation.md](docs/evidence/evaluation.md).
 
 ## Demonstration path
+
+**Recorded demonstration** (87 s, no sound): [docs/demo/demo.mp4](docs/demo/demo.mp4). It is the path below plus three exception paths, recorded from the running prototype by [docs/demo/record_demo.py](docs/demo/record_demo.py), a Playwright script that clicks through the real UI. To record it again: `pip install playwright`, start `python3 app.py --reset`, then run `python3 docs/demo/record_demo.py`.
+
 
 Normal path, in the web UI as Paula:
 
@@ -146,6 +163,7 @@ Every file in `samples/` is invented. Names, dates, places and claim numbers are
 - [docs/architecture.md](docs/architecture.md): components, records, state rules, how a late document moves
 - [docs/ai-assistance.md](docs/ai-assistance.md): how AI was used, what was reviewed, rejected and revised
 - [docs/evidence/](docs/evidence/): demo run, audit log, evaluation tables
+- [docs/demo/](docs/demo/): recorded demonstration and the script that records it
 
 ## License
 

@@ -69,7 +69,9 @@ No arrow out of `candidate` or `needs_rereview` is automatic. Only E5 moves a fa
 
 ## How a late document moves
 
-![Sequence of a late document](img/seq.svg)
+![Sequence of a late document, part 1](img/seqA.svg)
+
+![Sequence of a late document, part 2](img/seqB.svg)
 
 ```mermaid
 sequenceDiagram

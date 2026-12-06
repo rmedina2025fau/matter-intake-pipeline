@@ -17,7 +17,7 @@ Claude Code (Anthropic) was the coding assistant. I set the scope and the design
 
 | Check | How | Result |
 |---|---|---|
-| Every FR and NFR the prototype claims | One or more unit tests per requirement, 40 total | All pass on Python 3.9, 3.12, 3.15 |
+| Every FR and NFR the prototype claims | One or more unit tests per requirement, 56 total | All pass on Python 3.9, 3.12, 3.15 (CI 3.10, 3.12) |
 | Core scenario end to end | `demo.py`, read line by line against A2 Section 7.8 | Matches, with one design change (below) |
 | Web UI | Walked the normal path and the exception table in the README by hand | All behave as listed |
 | Workload and proposal quality | `evaluate.py` on three hand-labeled scenarios | 76% fewer repeat reviews. Mock adapter only |
@@ -48,6 +48,10 @@ Before submission three other AI agents reviewed the work, read-only: one for co
 | The duplicate's second source was stored on a flag but never shown | Yes | The UI and the signed report list it as "same value also in" |
 | Proposal recall counted facts reopened by rules | Yes | `evaluate.py` now scores proposals alone. Result unchanged, 3 of 3 |
 | Several requirement tests checked less than their name says (FR-01, FR-04, FR-05, FR-16, FR-19, NFR-21) and FR-10 had none | Yes | Tests extended. New file `tests/test_gate_audit_and_report.py`. 56 tests |
+
+## Final check before submission
+
+A second read-only pass checked the README from a fresh clone, every number and test name in the report, and the report layout. No claim in the report was wrong. Fixed: README Python version (3.9+ works), a Configuration section, a requirement range that included NFR-08 (not built), the test count in the table above, the UI message "Flag acknowledgeed", the readiness wording "is needs rereview", and the sequence diagram, split in two so it can be read in print. The recorded demonstration in `docs/demo/` was made with a Playwright script (written with the assistant) that clicks through the real UI.
 
 ## Limits I accept
 

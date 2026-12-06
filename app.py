@@ -268,7 +268,7 @@ def do_action(s, user, f):
         return "Document excluded. It stays in the list."
     if op == "flag":
         review.resolve_flag(s, user, MATTER, int(g("flag")), g("act"), int(g("ev")), note=g("note") or None)
-        return f"Flag {g('act')}ed." if g("act") != "dismiss" else "Proposal dismissed."
+        return {"accept": "Proposal accepted. Fact reopened.", "acknowledge": "Flag acknowledged."}.get(g("act"), "Proposal dismissed.")
     if op == "decide":
         sources = []
         if g("cite"):

@@ -29,7 +29,8 @@ def readiness(store, matter_id):
             reasons.append(f"{name} arrived after sign-off and needs a staff disposition")
     for f in store.facts(matter_id):
         if f["status"] in ("candidate", "needs_rereview"):
-            reasons.append(f"{f['fact_id']} {f['field']} is {f['status'].replace('_', ' ')}")
+            label = "needs rereview" if f["status"] == "needs_rereview" else "is " + f["status"]
+            reasons.append(f"{f['fact_id']} {f['field']} {label}")
     for fl in flags(store, matter_id, {"open"}):
         what = {"possible_impact": "possible-impact proposal", "conflict": "conflict",
                 "possible_same_event": "possible-same-event flag", "missing": "open question"}[fl["flag_type"]]
