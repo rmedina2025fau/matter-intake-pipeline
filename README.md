@@ -164,6 +164,8 @@ Every file in `samples/` is invented. Names, dates, places and claim numbers are
 - [docs/ai-assistance.md](docs/ai-assistance.md): how AI was used, what was reviewed, rejected and revised
 - [docs/evidence/](docs/evidence/): demo run, audit log, evaluation tables
 - [docs/demo/](docs/demo/): recorded demonstration and the script that records it
+- [docs/model-card.md](docs/model-card.md): what the model may do, guardrails, evaluation and limits
+- [SECURITY.md](SECURITY.md): data rules and how to report a problem
 
 ## License
 
