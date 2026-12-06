@@ -16,7 +16,7 @@ FIX = "Correction: the 2026-03-16 entry was recorded in error. The client called
 BANNER = """
 (() => { const t = sessionStorage.getItem('cap'); if (!t) return;
   const show = () => { let b = document.getElementById('cap'); if (!b) { b = document.createElement('div'); b.id = 'cap';
-    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#111827;color:#fff;font:600 17px system-ui;padding:12px 18px;opacity:.93';
+    b.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99;background:#fde047;color:#111;font:700 26px/1.3 system-ui;padding:18px 26px;border-top:4px solid #111;box-shadow:0 -6px 18px rgba(0,0,0,.35)';
     document.body.appendChild(b); } b.textContent = t; };
   if (document.body) show(); else document.addEventListener('DOMContentLoaded', show); })();
 """
