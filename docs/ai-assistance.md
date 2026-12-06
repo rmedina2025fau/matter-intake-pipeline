@@ -1,0 +1,40 @@
+# AI assistance record
+
+The brief asks to record material AI assistance, validation work, rejected or revised outputs, and known limits. This is that record.
+
+## Tool and role
+
+Claude Code (Anthropic) was the coding assistant. I set the scope and the design. The design is my Assignment 2 report (revision 3): components E1 to E7, controls C1 to C4, records, processing rules R1 to R12 and the validation questions for FR-01 to FR-20 and NFR-01 to NFR-25. The assistant drafted code, tests, samples and documentation from that specification. I reviewed every file and ran everything locally before each commit.
+
+## Rules I gave the assistant (A2 Section 8.4)
+
+- Do not change the record formats, state rules, gate conditions or the single-writer rule without a recorded decision.
+- Synthetic data only. No real client data in prompts, tests or the repository.
+- Tests come from the requirements and validation questions, not from the generated code. Test names carry the requirement ID.
+- No packages for the core. The real model adapter is optional.
+
+## What was checked and how
+
+| Check | How | Result |
+|---|---|---|
+| Every FR and NFR the prototype claims | One or more unit tests per requirement, 40 total | All pass on Python 3.9, 3.12, 3.15 |
+| Core scenario end to end | `demo.py`, read line by line against A2 Section 7.8 | Matches, with one design change (below) |
+| Web UI | Walked the normal path and the exception table in the README by hand | All behave as listed |
+| Workload and proposal quality | `evaluate.py` on three hand-labeled scenarios | 76% fewer repeat reviews. Mock adapter only |
+
+## Rejected or revised outputs
+
+| Output | Problem found | What changed |
+|---|---|---|
+| Demo stale-save step | It reused an evidence revision that happened to still be current, so the "stale" save went through and silently re-approved F6 | Demo now captures the revision when the screen opens, before the late document. The save is rejected as it should be |
+| "Approvals kept" check in the demo | Compared decision timestamps at one-second resolution, so a new decision in the same second looked unchanged | Compares decision IDs instead |
+| Workload test labels | The test and `evaluate.py` labeled the replacement scenario differently | One labeled set in `evaluate.py`. The test reads it |
+| Impact proposals | Proposals only targeted approved facts. E4 had already reopened F5 for a conflict, so no proposal pointed at F5 | Proposals also target facts reopened in the same run. Recorded in `docs/architecture.md` |
+| Audit call in `decide` | Keyword clash crashed the first approval | Renamed the field |
+| Correction-line rule in the mock | Missed the visit fact (F7) because it compared the visit value, not the visit date | Also matches the event date |
+
+## Limits I accept
+
+- The mock adapter's perfect scores come from samples written alongside its rules. They show the workflow works, not that a model would do as well.
+- The Claude adapter follows the Anthropic SDK documentation and uses structured output, but I did not run it against the labeled set. That is the next step before any claim about real model quality.
+- Concurrency is tested in one process with one lock. Not across machines.
