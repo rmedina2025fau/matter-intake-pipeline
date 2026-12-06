@@ -111,7 +111,7 @@ class AfterSignOff(unittest.TestCase):
         review.decide(self.s, "paula", MATTER, "F2", "approve", a["current_version"], a["current_decision_id"], rev)
         review.decide(self.s, "sam", MATTER, "F3", "approve", b["current_version"], b["current_decision_id"], rev)
 
-    def test_fr19_gate_blocks_each_condition_then_passes(self):
+    def test_fr19_gate_blocks_document_proposal_disposition_and_rereview_then_passes(self):
         row = reg(self.s, "D5", sample("D5_clinic_addendum_late.txt"))
         with self.assertRaisesRegex(GateBlocked, "is registered"):
             gate.sign_off(self.s, "paula", MATTER, mrev(self.s))
@@ -163,7 +163,7 @@ class AfterSignOff(unittest.TestCase):
 class Workload(unittest.TestCase):
     """NFR-24 and NFR-25 on the labeled synthetic set (evaluate.py)."""
 
-    def test_selective_rereview_and_proposal_quality_meet_targets(self):
+    def test_nfr24_nfr25_selective_rereview_and_proposal_quality_meet_targets(self):
         import io
         from contextlib import redirect_stdout
         import evaluate

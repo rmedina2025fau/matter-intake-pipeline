@@ -80,6 +80,9 @@ def set_type(store, user, matter_id, row_id, doc_type):
     if doc_type not in DOC_TYPES:
         raise Rejected(f"Unknown type {doc_type}.")
     with store.tx():
+        doc = store.one("SELECT doc_type, state FROM documents WHERE id=? AND matter_id=?", row_id, matter_id)
+        if not doc or doc["doc_type"] != "unclassified" or doc["state"] != "registered":
+            raise Rejected("Only a registered, unclassified document can get a type.")
         store.ex("UPDATE documents SET doc_type=? WHERE id=? AND matter_id=?", doc_type, row_id, matter_id)
         store.bump(matter_id)
         store.audit(user, matter_id, "set_type", row=row_id, doc_type=doc_type)

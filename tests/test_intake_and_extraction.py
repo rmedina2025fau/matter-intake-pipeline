@@ -14,6 +14,7 @@ class Registration(unittest.TestCase):
         docs = intake.documents(s, MATTER)
         self.assertEqual([d["doc_id"] for d in docs], ["D1", "D2", "D3"])
         self.assertTrue(all(d["version"] == 1 and d["received_at"] and d["state"] == "registered" for d in docs))
+        self.assertEqual([d["doc_type"] for d in docs], ["intake_form", "medical_note", "email"])
         self.assertEqual(s.facts(MATTER), [])
 
     def test_nfr05_no_authorization_assertion_is_refused(self):
@@ -67,15 +68,25 @@ class Extraction(unittest.TestCase):
 
     def test_fr04_nfr03_every_fact_opens_its_document_version_and_passage(self):
         for f in self.s.facts(MATTER):
+            self.assertTrue(f["sources"], f["fact_id"])  # extracted facts always carry a passage
             for src in f["sources"]:
                 doc = self.s.one("SELECT text FROM documents WHERE doc_id=? AND version=?", src["doc_id"], src["version"])
                 self.assertIn(src["passage"], doc["text"])
+        # NFR-03: flags point at a document passage; open questions name the absent field instead
+        for fl in self.s.q("SELECT * FROM flags"):
+            if fl["flag_type"] == "missing":
+                self.assertTrue(fl["detail"])
+            else:
+                doc = self.s.one("SELECT text FROM documents WHERE doc_id=? AND version=?", fl["doc_id"], fl["doc_version"])
+                self.assertIn(fl["passage"], doc["text"])
 
     def test_fr05_same_value_in_two_sources_is_one_entry_not_corroborated(self):
         names = [f for f in self.s.facts(MATTER) if f["field"] == "client_name"]
         self.assertEqual(len(names), 1)
         dup = self.s.q("SELECT * FROM flags WHERE flag_type='duplicate'")
         self.assertEqual(len(dup), 1)
+        self.assertEqual([x["doc_id"] for x in names[0]["sources"]], ["D1"])  # original source
+        self.assertEqual((dup[0]["doc_id"], dup[0]["passage"]), ("D2", "Patient: Maria Testcase"))  # second source
         self.assertNotIn("corroborated", dup[0]["detail"].replace("not called corroborated", ""))
 
     def test_fr06_open_question_names_exactly_the_absent_fields(self):

@@ -34,13 +34,26 @@ def readiness(store, matter_id):
         what = {"possible_impact": "possible-impact proposal", "conflict": "conflict",
                 "possible_same_event": "possible-same-event flag", "missing": "open question"}[fl["flag_type"]]
         target = fl["detail"] if fl["flag_type"] == "missing" else ", ".join(fl["fact_ids"])
-        reasons.append(f"{what} on {target} is open")
+        label = f" ({fl['label']}, from {fl['doc_id']} v{fl['doc_version']})" if fl["flag_type"] == "possible_impact" else ""
+        reasons.append(f"{what} on {target}{label} is open")
     if reasons:
         return {"state": "blocked", "reasons": reasons}
     latest = store.latest_snapshot(matter_id)
     if latest and is_current(store, matter_id, latest):
         return {"state": "signed", "reasons": [f"S{latest['number']} is current"]}
     return {"state": "ready", "reasons": []}
+
+
+def also_in(store, matter_id, fact_id):
+    """FR-05: other processed sources with the same value. Listed, never called corroborated."""
+    out = []
+    for fl in flags(store, matter_id, {"info"}):
+        if fl["flag_type"] == "duplicate" and fact_id in fl["fact_ids"]:
+            d = store.one("SELECT state FROM documents WHERE matter_id=? AND doc_id=? AND version=?",
+                          matter_id, fl["doc_id"], fl["doc_version"])
+            if d and d["state"] == "processed":
+                out.append({"doc_id": fl["doc_id"], "version": fl["doc_version"], "passage": fl["passage"]})
+    return out
 
 
 def compose(store, matter_id):
@@ -50,7 +63,8 @@ def compose(store, matter_id):
     for f in store.facts(matter_id, "staff_approved"):
         approved.append({"fact_id": f["fact_id"], "field": f["field"], "event_key": f["event_key"],
                          "value": f["value"], "version": f["current_version"], "decision_id": f["current_decision_id"],
-                         "sources": f["sources"], "no_source_reason": f["no_source_reason"]})
+                         "sources": f["sources"], "no_source_reason": f["no_source_reason"],
+                         "also_in": also_in(store, matter_id, f["fact_id"])})
     ack = flags(store, matter_id, {"acknowledged"})
     content = {
         "matter_id": matter_id,
@@ -74,7 +88,8 @@ def render_text(content):
     for f in content["approved_facts"]:
         src = "; ".join(f"{s['doc_id']} v{s['version']}: \"{s['passage']}\"" for s in f["sources"]) \
             or f"no source (staff reason: {f['no_source_reason']})"
-        lines.append(f"{f['field']}: {f['value']}  [{src}]")
+        also = "; ".join(f"{a['doc_id']} v{a['version']}: \"{a['passage']}\"" for a in f.get("also_in", []))
+        lines.append(f"{f['field']}: {f['value']}  [{src}]" + (f"  [same value also in {also}]" if also else ""))
     return "\n".join(lines)
 
 

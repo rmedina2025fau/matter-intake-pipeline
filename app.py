@@ -18,6 +18,7 @@ from demo import MATTER, setup
 from matter_intake import gate, intake, pipeline, review
 from matter_intake.checks import flags
 from matter_intake.config import DOC_TYPES
+from matter_intake.gate import also_in
 from matter_intake.errors import PipelineError
 
 ROOT = Path(__file__).parent
@@ -87,8 +88,12 @@ def login_page():
 
 def source_html(f):
     if f["sources"]:
-        return "<br>".join(f'{e(x["doc_id"])} v{x["version"]}: <q>{e(x["passage"])}</q>' for x in f["sources"])
-    return f'<span class="muted">no source. Staff reason: {e(f["no_source_reason"] or "")}</span>'
+        out = "<br>".join(f'{e(x["doc_id"])} v{x["version"]}: <q>{e(x["passage"])}</q>' for x in f["sources"])
+    else:
+        out = f'<span class="muted">no source. Staff reason: {e(f["no_source_reason"] or "")}</span>'
+    for x in f.get("also_in") or []:  # FR-05: second source listed, not called corroborated
+        out += f'<br><span class="muted">same value also in {e(x["doc_id"])} v{x["version"]}: <q>{e(x["passage"])}</q></span>'
+    return out
 
 
 def staff_view(s, user):
@@ -181,7 +186,7 @@ def staff_view(s, user):
                '<input type="text" name="nosrc" placeholder="or no-source reason" size="10"><button>Edit</button></form>')
         out.append(f'<tr><td>{f["fact_id"]} v{f["current_version"]}</td><td>{e(f["field"])}'
                    f'{"<br><span class=muted>" + e(f["event_key"]) + "</span>" if f["event_key"] else ""}</td>'
-                   f'<td>{e(f["value"])}{conf}</td><td>{source_html(f)}</td><td>{badge(f["status"])}{why}</td><td>{dec}</td></tr>')
+                   f'<td>{e(f["value"])}{conf}</td><td>{source_html(dict(f, also_in=also_in(s, MATTER, f["fact_id"])))}</td><td>{badge(f["status"])}{why}</td><td>{dec}</td></tr>')
     out.append("</table>")
     out.append(snapshots_html(s, user))
     audit = s.q("SELECT at, user_id, action, detail FROM audit WHERE matter_id=? ORDER BY id DESC LIMIT 12", MATTER)
@@ -245,7 +250,8 @@ def do_action(s, user, f):
         return f"Registered {g('doc_id')}."
     if op == "process":
         r = pipeline.process(s, user, MATTER, int(g("row")))
-        return f"Extraction {r['state']}. New facts: {', '.join(r.get('facts', [])) or 'none'}. Proposals: {len(r.get('proposals', []))}."
+        return f"Extraction {r['state']}. New facts: {', '.join(r.get('facts', [])) or 'none'}. Proposals: {len(r.get('proposals', []))}." + \
+            (f" Dropped by checks: {r['dropped']} (see audit log, candidate_dropped)." if r.get("dropped") else "")
     if op == "set_type":
         intake.set_type(s, user, MATTER, int(g("row")), g("doc_type"))
         return "Type assigned."
@@ -330,6 +336,8 @@ class Handler(BaseHTTPRequestHandler):
                 body = staff_view(STORE, user)
         except PipelineError as ex:
             body, msg, err = "", str(ex), True
+        except (ValueError, KeyError, TypeError):
+            body, msg, err = '<p><a href="/">back</a></p>', "Bad or missing link parameter.", True
         self._send(page("Matter Intake", body, user, msg, err))
 
     def do_POST(self):

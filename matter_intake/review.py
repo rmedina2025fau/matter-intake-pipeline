@@ -40,10 +40,10 @@ def decide(store, user, matter_id, fact_id, action, expected_version, expected_d
                 raise Rejected("An edit needs a value.")
             sources = sources or []
             for s in sources:
-                d = store.one("SELECT text FROM documents WHERE matter_id=? AND doc_id=? AND version=?",
-                              matter_id, s["doc_id"], s["version"])
+                d = store.one("SELECT text FROM documents WHERE matter_id=? AND doc_id=? AND version=? "
+                              "AND state='processed'", matter_id, s["doc_id"], s["version"])
                 if not d or s["passage"] not in d["text"]:
-                    raise Rejected(f"Passage not found in {s['doc_id']} v{s['version']}.")
+                    raise Rejected(f"Passage not found in processed document {s['doc_id']} v{s['version']}.")
             if not sources and not no_source_reason:
                 raise Rejected("An edit needs a supporting passage or a no-source reason (FR-04).")
             version += 1
@@ -105,6 +105,8 @@ def dispose(store, user, matter_id, row_id, disposition, expected_evidence_rev, 
         if disposition == "excluded":
             if not reason:
                 raise Rejected("Excluding a document needs a reason.")
+            if open_props:
+                raise Rejected(f"{len(open_props)} possible-impact proposal(s) still open. Accept or dismiss each first.")
             store.ex("UPDATE documents SET state='excluded', excluded_reason=? WHERE id=?", reason, row_id)
             store.ex("UPDATE flags SET state='closed', state_reason=? WHERE matter_id=? AND doc_id=? AND doc_version=? "
                      "AND state='open'", f"document excluded: {reason}", matter_id, doc["doc_id"], doc["version"])

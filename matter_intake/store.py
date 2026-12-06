@@ -71,8 +71,12 @@ def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
+DENIALS = {"access_denied", "stale_save_rejected", "sign_off_blocked", "duplicate_upload_held"}
+
+
 class Store:
     def __init__(self, path=":memory:"):
+        self._denials = []
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
@@ -96,11 +100,20 @@ class Store:
             name = f"sp{self._depth}"
             self.db.execute(f"SAVEPOINT {name}")
             self._depth += 1
+            level = self._depth
             try:
                 yield
             except BaseException:
                 self.db.execute(f"ROLLBACK TO {name}")
                 self.db.execute(f"RELEASE {name}")
+                # C2: a denial is written inside the transaction it rejects. Re-write it after the
+                # rollback so the refusal itself stays on record (it moves up one level each time).
+                kept = [d for d in self._denials if d[0] >= level]
+                self._denials = [d for d in self._denials if d[0] < level]
+                self._depth -= 1
+                for _, args in kept:
+                    self.audit(*args[:3], **args[3])
+                self._depth += 1
                 raise
             else:
                 self.db.execute(f"RELEASE {name}")
@@ -137,6 +150,8 @@ class Store:
 
     # ---- C2 audit log ----
     def audit(self, user_id, matter_id, action, **detail):
+        if action in DENIALS and self._depth:
+            self._denials.append((self._depth, (user_id, matter_id, action, detail)))
         self.ex("INSERT INTO audit (at, user_id, matter_id, action, detail) VALUES (?,?,?,?,?)",
                 now(), user_id, matter_id, action, json.dumps(detail, sort_keys=True, default=str))
 

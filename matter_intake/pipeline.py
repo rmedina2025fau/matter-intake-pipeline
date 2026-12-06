@@ -48,6 +48,10 @@ def process(store, user, matter_id, row_id, adapter=None):
         except ModelError as e:
             error = str(e)
             store.audit(user, matter_id, "model_attempt_failed", job=job, attempt=attempt, error=error)
+        except Exception as e:  # adapter bug: no retry, fail visibly so staff can retry
+            error = f"adapter error: {type(e).__name__}"
+            store.audit(user, matter_id, "model_attempt_failed", job=job, attempt=attempt, error=error)
+            break
     if cands is None:
         with store.tx():
             _job_set(store, job, state="failed", error=error)
@@ -64,7 +68,7 @@ def process(store, user, matter_id, row_id, adapter=None):
         store.bump(matter_id)
         store.audit(user, matter_id, "extracted", doc_id=doc["doc_id"], version=doc["version"],
                     candidates=len(cands), kept=len(valid), facts=created, model=getattr(adapter, "name", "?"))
-    result = {"state": "processed", "facts": created, "proposals": []}
+    result = {"state": "processed", "facts": created, "proposals": [], "dropped": len(cands) - len(valid)}
     if doc["after_snapshot"]:
         result["proposals"] = propose_impacts(store, user, matter_id, row_id, adapter)
     return result

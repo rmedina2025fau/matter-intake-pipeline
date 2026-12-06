@@ -21,7 +21,8 @@ Repeat reviews cut by **76%** (21 to 5).
 | Email with no relevant change | none | none | none | 0 of 0 | none |
 | Replacement clinic note D2 v2 | F6 | F5, F6, F7 | F6 | 1 of 1 | none |
 
-Recall (labeled facts surfaced by rule or proposal): **3 of 3 = 100%** (target 90%).
+Proposal recall (labeled facts the model proposed): **3 of 3 = 100%** (target 90%).
+Surfaced by rule or proposal: 3 of 3 = 100%.
 Precision (proposals that point at a labeled fact): **4 of 4 = 100%** (target 50%).
 
 Mock adapter, three hand-labeled scenarios. This is a check of the workflow, not a measure of a real model.

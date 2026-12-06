@@ -32,7 +32,7 @@ readiness: SIGNED
   F5   first_treatment_date  2026-03-16                                 staff_approved
   F6   injury                cervical strain                            staff_approved
   F7   provider_visit        attended with Dr Alvarez                   staff_approved
-  S1: current (latest signed snapshot, no change since), hash 30796dc7f907, unchanged=True
+  S1: current (latest signed snapshot, no change since), hash 9ebcbde075e4, unchanged=True
 
 --- D5 registered after sign-off (R1): Blocked, S1 historical
 readiness: BLOCKED
@@ -45,7 +45,7 @@ readiness: BLOCKED
   F5   first_treatment_date  2026-03-16                                 staff_approved
   F6   injury                cervical strain                            staff_approved
   F7   provider_visit        attended with Dr Alvarez                   staff_approved
-  S1: historical (matter changed after sign-off (new evidence or correction); re-review in progress), hash 30796dc7f907, unchanged=True
+  S1: historical (matter changed after sign-off (new evidence or correction); re-review in progress), hash 9ebcbde075e4, unchanged=True
 
 E3 call 2 proposed 3 possible impact(s):
   F5 [may conflict] <- "The client was first seen on 2026-03-18 by Dr. Alvarez."
@@ -69,7 +69,7 @@ readiness: BLOCKED
   F6   injury                cervical strain                            staff_approved
   F7   provider_visit        attended with Dr Alvarez                   needs_rereview
   F8   first_treatment_date  2026-03-18                                 candidate
-  S1: historical (matter changed after sign-off (new evidence or correction); re-review in progress), hash 30796dc7f907, unchanged=True
+  S1: historical (matter changed after sign-off (new evidence or correction); re-review in progress), hash 9ebcbde075e4, unchanged=True
   approvals kept with original decision: F1, F2, F3, F4, F6
 
 --- S2 signed after selective re-review
@@ -83,8 +83,8 @@ readiness: SIGNED
   F6   injury                cervical strain                            staff_approved
   F7   provider_visit        scheduled with Dr Alvarez, not attended    staff_approved
   F8   first_treatment_date  2026-03-18                                 staff_approved
-  S1: historical (replaced by S2), hash 30796dc7f907, unchanged=True
-  S2: current (latest signed snapshot, no change since), hash 7d4fddef78ea, unchanged=True
+  S1: historical (replaced by S2), hash 9ebcbde075e4, unchanged=True
+  S2: current (latest signed snapshot, no change since), hash 16de95982f58, unchanged=True
 
 workload: full manual re-review = 7 approved facts; selective = 2 reopened + 1 new candidate; repeat reviews cut by 71%
 attorney opens S1: historical (replaced by S2), hash still matches: True
@@ -105,22 +105,23 @@ attorney opens S2: current (latest signed snapshot, no change since), hash still
   9 paula  decision                     {"choice": "approve", "decision_id": 5, "fact_id": "F5", "version": 1}
  10 paula  decision                     {"choice": "approve", "decision_id": 6, "fact_id": "F6", "version": 1}
  11 paula  decision                     {"choice": "approve", "decision_id": 7, "fact_id": "F7", "version": 1}
- 12 paula  sign_off                     {"hash": "30796dc7f907eccebf96a820f8517e9a685ce297cfbb501e4b552370fa7b6156", "matter_rev": 11, "snapshot": 1}
+ 12 paula  sign_off                     {"hash": "9ebcbde075e4e394888fb05e8d88e995a770722f5b1a67d53c52b8baac95da0e", "matter_rev": 11, "snapshot": 1}
  13 alex   attorney_reviewed_mark       {"snapshot": 1}
  14 paula  register                     {"after_snapshot": true, "doc_id": "D5", "failure": null, "hash": "84669076d48c1ebbdbd6c7898d6d6e3ea135057a1016022ca84a26305ed80ef8", "version": 1}
  15 paula  invalidation                 {"fact_id": "F5", "reason": "conflict with D5 v1"}
  16 paula  extracted                    {"candidates": 2, "doc_id": "D5", "facts": ["F8"], "kept": 2, "model": "mock-rules-1", "version": 1}
  17 paula  impacts_proposed             {"count": 3, "doc_id": "D5"}
- 18 paula  flag_accepted                {"flag_id": 6, "flag_type": "possible_impact", "note": null}
- 19 paula  flag_accepted                {"flag_id": 7, "flag_type": "possible_impact", "note": null}
- 20 paula  invalidation                 {"fact_id": "F7", "reason": "possible impact accepted from D5"}
- 21 paula  flag_accepted                {"flag_id": 8, "flag_type": "possible_impact", "note": null}
- 22 paula  disposition                  {"disposition": "affects", "doc_id": "D5", "facts": ["F5", "F7"], "reason": null, "version": 1}
- 23 paula  decision                     {"choice": "reject", "decision_id": 8, "fact_id": "F5", "version": 1}
- 24 paula  decision                     {"choice": "edit", "decision_id": 9, "fact_id": "F7", "version": 2}
- 25 paula  decision                     {"choice": "approve", "decision_id": 10, "fact_id": "F8", "version": 1}
- 26 paula  flag_acknowledged            {"flag_id": 5, "flag_type": "conflict", "note": "D2 date superseded by D5 correction; both values stay in the record"}
- 27 paula  sign_off                     {"hash": "7d4fddef78ea05d2163388130b9883ceab1bcef0545bb0cbb6b0cb5927c64f19", "matter_rev": 24, "snapshot": 2}
- 28 alex   view_snapshot                {"snapshot": 1}
- 29 alex   view_snapshot                {"snapshot": 2}
+ 18 sam    stale_save_rejected          {"current": 4, "expected": 2, "what": "F6"}
+ 19 paula  flag_accepted                {"flag_id": 6, "flag_type": "possible_impact", "note": null}
+ 20 paula  flag_accepted                {"flag_id": 7, "flag_type": "possible_impact", "note": null}
+ 21 paula  invalidation                 {"fact_id": "F7", "reason": "possible impact accepted from D5"}
+ 22 paula  flag_accepted                {"flag_id": 8, "flag_type": "possible_impact", "note": null}
+ 23 paula  disposition                  {"disposition": "affects", "doc_id": "D5", "facts": ["F5", "F7"], "reason": null, "version": 1}
+ 24 paula  decision                     {"choice": "reject", "decision_id": 8, "fact_id": "F5", "version": 1}
+ 25 paula  decision                     {"choice": "edit", "decision_id": 9, "fact_id": "F7", "version": 2}
+ 26 paula  decision                     {"choice": "approve", "decision_id": 10, "fact_id": "F8", "version": 1}
+ 27 paula  flag_acknowledged            {"flag_id": 5, "flag_type": "conflict", "note": "D2 date superseded by D5 correction; both values stay in the record"}
+ 28 paula  sign_off                     {"hash": "16de95982f5823ad9be50f6f8a3ace01190b6fb2991fe68386c3e6a70345f59f", "matter_rev": 24, "snapshot": 2}
+ 29 alex   view_snapshot                {"snapshot": 1}
+ 30 alex   view_snapshot                {"snapshot": 2}
 ```

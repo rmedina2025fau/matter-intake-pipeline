@@ -39,7 +39,7 @@ Out of scope: OCR, real client data, real authentication, encryption at rest, mu
 
 ## Prerequisites
 
-- Python 3.9 or newer (tested on 3.9, 3.12, 3.15). No packages to install for the demo, the tests or the web UI.
+- Python 3.10 or newer (CI runs 3.10 and 3.12; also run locally on 3.15). No packages to install for the demo, the tests or the web UI.
 - Optional, for the real model adapter only: `pip install anthropic` and an Anthropic credential (`ant auth login`, or set `ANTHROPIC_API_KEY`).
 
 ## Setup
@@ -85,13 +85,14 @@ Only send the synthetic files in `samples/`. The mock adapter is the default so 
 python3 -m unittest discover -s tests -v
 ```
 
-40 tests, about 0.2 seconds. Each test is named after the requirement it checks (`test_fr17_only_affected_facts_reopen_others_keep_decision`). Coverage by area:
+56 tests, under 1 second. Each test is named after the requirement it checks (`test_fr17_only_affected_facts_reopen_others_keep_decision`). Coverage by area:
 
 | File | What it checks |
 |---|---|
 | `tests/test_intake_and_extraction.py` | registration, classification, duplicates, corrupted file, source links, conflicts, same-event rule, open questions, edit history |
 | `tests/test_late_documents.py` | Blocked readiness, historical labels, dispositions, per-fact reopening, replacement rule, stale and concurrent saves, gate conditions, snapshot immutability, workload targets |
 | `tests/test_ai_containment_and_access.py` | 22 adversarial outputs blocked, prompt injection, schema breaks, timeouts and retries, cross-matter proposals, stale impact jobs, matter access, attorney limits |
+| `tests/test_gate_audit_and_report.py` | report elements and sources, each gate condition, five stale saves, denials kept in the audit log, status values, config version, adapter crash, edit sources, bad links |
 
 Evaluation on the labeled synthetic set:
 
@@ -109,7 +110,7 @@ Normal path, in the web UI as Paula:
 2. Approve each fact. Acknowledge nothing yet: there are no open questions. **Sign off**. S1 is current.
 3. Register `D5_clinic_addendum_late.txt` as D5. Readiness turns Blocked and S1 turns historical. Click **Extract**.
 4. Three proposals appear, each with the new passage beside what the fact cites now. Accept all three. Save the disposition **affects facts: F5, F7** with "I read the full document" ticked.
-5. Only F5 and F7 show "needs rereview". Reject F5 with a reason. Edit F7 to `scheduled with Dr Alvarez, not attended` citing `D5:1:Correction: the 2026-03-16 entry was recorded in error. The client called and rescheduled. No exam happened that day.` Approve F8. Acknowledge the conflict.
+5. Only F5 and F7 show "needs rereview". Reject F5 with a reason. Edit F7 to `scheduled with Dr Alvarez, not attended` citing (paste exactly) `D5:1:Correction: the 2026-03-16 entry was recorded in error. The client called and rescheduled. No exam happened that day.` Approve F8. Acknowledge the conflict.
 6. **Sign off**. S2 is current, S1 historical, and both hashes still match.
 
 Exception paths to try:
@@ -120,9 +121,9 @@ Exception paths to try:
 | Register `D3_email_no_change.txt` after sign-off, then try "no impact" without ticking the box | Rejected. An empty proposal list never counts as no impact |
 | Open the page in two tabs, register a document in one, approve in the other | Stale save rejected, nothing saved |
 | Register `D7_corrupted.bin` | Failed state, sign-off blocked until excluded with a reason |
-| Register `D6_injection_attempt.txt` | Instructions ignored, advice-like value dropped, nothing approved |
-| Register `D2_v2_clinic_note_replacement.txt` as D2 with "replacement" ticked | Every fact citing D2 v1 reopens, nothing else |
-| Log in as Omar | Access denied to matter M-1001, logged |
+| Register `D6_injection_attempt.txt` and click **Extract** | Instructions ignored, nothing approved. The banner counts candidates dropped by checks; the audit log shows `candidate_dropped` |
+| After step 2 (restart with `python3 app.py --reset` and redo steps 1 and 2), register `D2_v2_clinic_note_replacement.txt` as D2 with "replacement" ticked | F5, F6 and F7 (every fact citing D2 v1) reopen, nothing else |
+| Switch user to Omar | Access denied to matter M-1001. Switch back to Paula: the audit log shows `access_denied` |
 
 ## Repository layout
 

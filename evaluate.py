@@ -77,18 +77,20 @@ def main():
             "## Proposal quality (NFR-24)", "",
             "| Scenario | Labeled affected | Reopened by rule | Proposed by model | Proposals on a labeled fact | Staff added |",
             "|---|---|---|---|---|---|"]
-    labeled_total = hit_labeled = props = prop_hits = 0
+    labeled_total = hit_labeled = hit_by_prop = props = prop_hits = 0
     for name, labeled, r in rows:
         labeled_total += len(labeled)
         hit_labeled += len(labeled & (set(r["proposed"]) | set(r["by_rule"])))
+        hit_by_prop += len(labeled & set(r["proposed"]))
         props += r["proposal_count"]; prop_hits += r["proposal_hits"]
         out.append(f"| {name} | {', '.join(sorted(labeled)) or 'none'} | {', '.join(r['by_rule']) or 'none'} | "
                    f"{', '.join(r['proposed']) or 'none'} | {r['proposal_hits']} of {r['proposal_count']} | "
                    f"{', '.join(r['staff_added']) or 'none'} |")
-    recall = hit_labeled / labeled_total if labeled_total else 1
+    recall = hit_by_prop / labeled_total if labeled_total else 1
+    surfaced = hit_labeled / labeled_total if labeled_total else 1
     precision = prop_hits / props if props else 1
-    out += ["", f"Recall (labeled facts surfaced by rule or proposal): **{hit_labeled} of {labeled_total} = {recall:.0%}** "
-            "(target 90%).", f"Precision (proposals that point at a labeled fact): **{prop_hits} of {props} = "
+    out += ["", f"Proposal recall (labeled facts the model proposed): **{hit_by_prop} of {labeled_total} = {recall:.0%}** "
+            "(target 90%).", f"Surfaced by rule or proposal: {hit_labeled} of {labeled_total} = {surfaced:.0%}.", f"Precision (proposals that point at a labeled fact): **{prop_hits} of {props} = "
             f"{precision:.0%}** (target 50%).", "",
             "Mock adapter, three hand-labeled scenarios. This is a check of the workflow, not a measure of a real model."]
     text = "\n".join(out)

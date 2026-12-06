@@ -33,6 +33,22 @@ Claude Code (Anthropic) was the coding assistant. I set the scope and the design
 | Audit call in `decide` | Keyword clash crashed the first approval | Renamed the field |
 | Correction-line rule in the mock | Missed the visit fact (F7) because it compared the visit value, not the visit date | Also matches the event date |
 
+## End-of-project review
+
+Before submission three other AI agents reviewed the work, read-only: one for code bugs, one to check every claim in the report against the code, one to grade the report against the rubric. I checked each finding against the code before changing anything.
+
+| Finding | Confirmed? | Fix |
+|---|---|---|
+| Excluding a late document closed its open proposals without staff answering them | Yes, reproduced | Exclusion now needs every proposal answered first, like the other dispositions |
+| Denials (stale save, blocked sign-off, held duplicate) were audited inside the transaction that then rolled back, so C2 lost them | Yes, 0 audit rows | The store re-writes denial entries after a rollback. Test checks each one |
+| An unexpected adapter error left a document stuck in processing | Yes | Any adapter error now fails the document visibly. Staff retry works |
+| An edit could cite a failed or excluded document | Yes | Edits cite processed documents only |
+| Retyping a processed document turned the current snapshot historical | Yes | Only a registered, unclassified document can get a type |
+| Bad link parameters dropped the connection | Yes | The page shows a message |
+| The duplicate's second source was stored on a flag but never shown | Yes | The UI and the signed report list it as "same value also in" |
+| Proposal recall counted facts reopened by rules | Yes | `evaluate.py` now scores proposals alone. Result unchanged, 3 of 3 |
+| Several requirement tests checked less than their name says (FR-01, FR-04, FR-05, FR-16, FR-19, NFR-21) and FR-10 had none | Yes | Tests extended. New file `tests/test_gate_audit_and_report.py`. 56 tests |
+
 ## Limits I accept
 
 - The mock adapter's perfect scores come from samples written alongside its rules. They show the workflow works, not that a model would do as well.

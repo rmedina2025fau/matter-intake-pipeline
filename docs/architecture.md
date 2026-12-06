@@ -92,3 +92,5 @@ sequenceDiagram
 | Model jobs async with a queue | Inline, still recorded as jobs with attempts and stale state | One-process prototype. The stale and requeue rule is still tested |
 | Immutability by database role grants | SQLite triggers | SQLite has no roles. Same effect inside the app |
 | Duplicate value creates a flagged entry | No new fact. A duplicate flag lists the extra source | Keeps one fact per key and value, both sources visible |
+| Denied actions are audited | Denials are re-written after the transaction that refused them rolls back | Found in review: the rollback was erasing the refusal itself |
+| Disposition rules apply to affects and no impact | Also to excluded | Found in review: excluding closed open proposals unanswered |
