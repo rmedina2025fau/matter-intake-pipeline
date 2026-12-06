@@ -1,6 +1,19 @@
 # Architecture
 
-Pattern: Document Intelligence pipeline from the course guide. Register, extract candidates with sources, validate with rules, human review, compose a work product. The change from Assignment 2 is not the pattern. It is how review survives new evidence.
+Pattern: canonical model (1), Document Intelligence pipeline, from the course guide. Register, extract candidates with sources, validate with rules, human review, compose a work product. The change from Assignment 2 is not the pattern. It is how review survives new evidence.
+
+![Architecture](img/arch.svg)
+
+| Canonical element | Mine | Same or changed |
+|---|---|---|
+| API / CLI Ingestion | E1, E2 | Same, plus version, hash and an after-sign-off mark |
+| Document Store | documents table | Same. Old versions never overwritten |
+| GenAI Extraction Service | E3 | Same, plus a second call that proposes impacts of a late document. Candidates only |
+| (none) | E4 Exception Check | Added. Rules only, between the model and the store |
+| Knowledge / Fact Store | E7 | Same, plus decisions with their basis and two revision counters |
+| Human Review Workbench | E5 | Same role, plus dispositions and stale-save refusal |
+| GenAI Report Service | E6 | Changed. No model writes the report: templates, gate, hashed snapshot |
+| Authorized Reviewer | Attorney | Same |
 
 ## Components and where they live
 
@@ -39,6 +52,8 @@ Two counters per matter. **Evidence revision** moves on registration, dispositio
 
 ## Fact states
 
+![State machines](img/state.svg)
+
 ```mermaid
 stateDiagram-v2
     [*] --> candidate: E3 extracts
@@ -53,6 +68,8 @@ stateDiagram-v2
 No arrow out of `candidate` or `needs_rereview` is automatic. Only E5 moves a fact to approved or rejected.
 
 ## How a late document moves
+
+![Sequence of a late document](img/seq.svg)
 
 ```mermaid
 sequenceDiagram

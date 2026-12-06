@@ -4,19 +4,9 @@ A bounded prototype for a personal-injury law office. Staff review AI-extracted 
 
 CEN 4010 Final Project. Renzo Medina, Florida Atlantic University, Fall 2026. Synthetic data only.
 
-```mermaid
-flowchart LR
-    U[Staff upload] --> E1[E1 Intake and registration]
-    E1 --> E2[E2 Classification]
-    E2 --> E3[E3 Candidate extraction<br/>model: extract + propose impacts]
-    E3 --> E4[E4 Exception check<br/>rules only]
-    E4 --> E5[E5 Staff review<br/>decide, triage, acknowledge]
-    E5 --> E6[E6 Gate, composer, snapshots]
-    E6 --> A[Attorney reads signed snapshot]
-    E7[(E7 Matter fact store<br/>versions, decisions, snapshots)]
-    E1 & E3 & E4 & E5 & E6 <--> E7
-    C[C1 access and matter tag / C2 audit log / C3 output policy / C4 config versions] -.-> E1 & E3 & E5 & E6
-```
+![Solution architecture on the course's Document Intelligence canonical model](docs/img/arch.svg)
+
+The architecture follows canonical model (1), Document Intelligence pipeline, from the course guide. Blue boxes keep the canonical names. Orange marks what I added or changed. Numbered dots mark where the AI is curbed. Behavior: [sequence of a late document](docs/img/seq.svg) and [state machines](docs/img/state.svg), also in [docs/architecture.md](docs/architecture.md).
 
 ## The problem in one paragraph
 
