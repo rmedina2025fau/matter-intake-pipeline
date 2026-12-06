@@ -1,0 +1,4 @@
+CLINIC ADDENDUM - synthetic test record
+Patient: Maria Testcase
+Correction: the 2026-03-16 entry was recorded in error. The client called and rescheduled. No exam happened that day.
+The client was first seen on 2026-03-18 by Dr. Alvarez.

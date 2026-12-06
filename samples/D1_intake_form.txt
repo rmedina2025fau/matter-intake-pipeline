@@ -1,0 +1,6 @@
+INTAKE FORM - synthetic test record, not a real person
+Client: Maria Testcase
+Date of incident: 2026-03-14
+Location: Glades Rd and NW 2nd Ave, Boca Raton, FL
+Claim number: INS-55120
+Notes: Client reports a rear-end collision while stopped at a red light.

@@ -1,0 +1,6 @@
+CLINIC NOTE - synthetic test record
+Patient: Maria Testcase
+First treatment: 2026-03-16
+Injury: cervical strain
+Visit: 2026-03-16, Dr. Alvarez - exam and imaging order
+Plan: physical therapy twice a week for six weeks.

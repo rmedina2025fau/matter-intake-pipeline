@@ -1,0 +1,3 @@
+From: front.desk@clinic.example
+Subject: Records request received
+We received the records request for Maria Testcase and will send copies within 10 business days.
