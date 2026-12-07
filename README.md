@@ -156,7 +156,8 @@ Every file in `samples/` is invented. Names, dates, places and claim numbers are
 - Jobs run inline in the request. A production system would queue them.
 - One process, one SQLite file, one lock. Concurrency checks are real, but not tested across machines.
 - Login is simulated. No TLS, no encryption at rest.
-- Snapshot immutability is enforced by SQLite triggers. Someone with file access can still change rows. The hash in the audit log detects that. It does not prevent it.
+- Snapshot immutability is enforced by SQLite triggers. Someone with file access can drop them and rewrite a snapshot and its stored hash together. The hash proves integrity only if a copy is kept outside the file. That is not built.
+- The system proves review followed its rules, not that each human decision is right. A wrong "no impact" disposition on a late document the model also missed puts a stale fact in the next snapshot.
 
 ## Documentation
 
